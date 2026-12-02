@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
-from itsdangerous import BadSignature
+from flask.sessions import SessionInterface, SessionMixin
 from js import Object, fetch
 from pyodide.ffi import run_sync, to_js
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -37,7 +37,7 @@ def _store():
     return D1Store(_env().DB)
 
 
-class D1Session(dict):
+class D1Session(dict, SessionMixin):
     def __init__(self, initial=None, sid=None, new=False):
         super().__init__(initial or {})
         self.sid = sid or secrets.token_urlsafe(32)
@@ -65,7 +65,7 @@ class D1Session(dict):
         super().update(*args, **kwargs)
 
 
-class D1SessionInterface:
+class D1SessionInterface(SessionInterface):
     """Opaque, high-entropy session IDs backed by D1; no signing secret in source."""
 
     session_class = D1Session
