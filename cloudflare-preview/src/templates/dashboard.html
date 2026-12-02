@@ -1,18 +1,523 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FamilyGame | لوحة التحكم</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FamilyGame | اللوحة الرئيسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .user-details h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        .user-details p {
+            margin: 4px 0 0 0;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        .icon-btn:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        .icon-btn i { font-size: 1.1rem; }
+        .icon-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #fdcb6e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+        .tagline {
+            color: rgba(255,255,255,0.5);
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .play-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(108,92,231,0.4);
+            margin-bottom: 20px;
+        }
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108,92,231,0.5);
+        }
+        .play-btn i { font-size: 1.3rem; }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .action-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 25px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .action-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-3px);
+        }
+        .action-card i {
+            font-size: 1.8rem;
+        }
+        .action-card span {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .action-card.friends { border-color: rgba(162,155,254,0.3); }
+        .action-card.friends i { color: #a29bfe; }
+        .action-card.leaderboard { border-color: rgba(85,239,196,0.3); }
+        .action-card.leaderboard i { color: #55efc4; }
+        .action-card.inbox { border-color: rgba(116,185,255,0.3); }
+        .action-card.inbox i { color: #74b9ff; }
+        .action-card.settings { border-color: rgba(255,255,255,0.15); }
+        .action-card.settings i { color: #dfe6e9; }
+
+        .notifications-dropdown {
+            display: none;
+            position: absolute;
+            top: 55px;
+            left: 0;
+            background: rgba(30, 35, 45, 0.98);
+            backdrop-filter: blur(20px);
+            min-width: 320px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .notifications-dropdown.show { display: block; }
+        .notif-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-weight: 700;
+            color: #a29bfe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .notif-body { max-height: 350px; overflow-y: auto; }
+        .notif-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            animation: slideDown 0.3s ease;
+        }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-item.invite {
+            background: rgba(85,239,196,0.08);
+        }
+        .notif-item p {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.9);
+        }
+        .notif-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .notif-actions button, .notif-actions a {
+            flex: 1;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .btn-accept {
+            background: #55efc4;
+            color: #1e1e2e;
+        }
+        .btn-accept:hover { filter: brightness(1.1); }
+        .btn-reject {
+            background: rgba(255,255,255,0.1);
+            color: #ff6b6b;
+        }
+        .btn-reject:hover { background: #ff6b6b; color: white; }
+        .notif-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+        }
+        .notif-empty i { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        {% if user.username == 'gatapro901' %}
+        .admin-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(255,71,87,0.1);
+            border: 1px solid rgba(255,71,87,0.3);
+            border-radius: 12px;
+            color: #ff4757;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .admin-link:hover {
+            background: #ff4757;
+            color: white;
+        }
+        {% endif %}
+    </style>
 </head>
-<body class="auth-page">
-<main class="auth-shell"><section class="auth-card">
-<span class="auth-eyebrow">تم تسجيل الدخول بنجاح</span>
-<h2>أهلاً {{ user.username }}</h2>
-<p class="auth-subtitle">حسابك متصل بقاعدة بيانات FamilyGame على Cloudflare D1.</p>
-<p>النقاط: {{ user.points }} · المستوى: {{ user.level }}</p>
-<form action="{{ url_for('logout') }}" method="post">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<button class="auth-submit" type="submit">تسجيل الخروج</button>
-</form>
-</section></main></body></html>
+<body>
+    <div class="dashboard-container">
+        <div class="header-bar">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <h3>{{ user.username }}</h3>
+                    <p>المستوى {{ user.level }} - {{ user.points }} نقطة</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div style="position: relative;">
+                    <button class="icon-btn" id="bellBtn" title="التنبيهات">
+                        <i class="fas fa-bell" style="color: #f1c40f;"></i>
+                        {% set total_notes = requests|length + notifications|length %}
+                        <span class="badge" id="mainBadge" {% if total_notes == 0 %}style="display:none;"{% endif %}>{{ total_notes }}</span>
+                    </button>
+                    <div class="notifications-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <i class="fas fa-bell"></i>
+                            التنبيهات
+                        </div>
+                        <div class="notif-body" id="notifBody">
+                            <div id="dynamic-invites"></div>
+                            {% for req in requests %}
+                            <div class="notif-item">
+                                <p><i class="fas fa-user-plus" style="color: #a29bfe;"></i> <b>{{ req.username }}</b> يريد إضافتك كصديق</p>
+                                <div class="notif-actions">
+                                    <form action="/accept_friend/{{ req.id }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn-accept">قبول</button>
+                                    </form>
+                                    <form action="/reject_friend/{{ req.id }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn-reject">رفض</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% for note in notifications %}
+                            <div class="notif-item">
+                                <p><i class="fas fa-bell" style="color: #f1c40f;"></i> {{ note.message }}</p>
+                            </div>
+                            {% endfor %}
+                            {% if not requests and not notifications %}
+                            <div class="notif-empty" id="emptyHint">
+                                <i class="fas fa-check-circle"></i>
+                                <p>لا توجد تنبيهات</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="icon-btn" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt" style="color: #ff6b6b;"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="logo-section">
+            <h1 class="logo">FamilyGame</h1>
+            <p class="tagline">اجمع عائلتك وابدأ التحدي!</p>
+        </div>
+
+        <form action="{{ url_for('start_new_game') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="play-btn" style="border:0;font:inherit;cursor:pointer;">
+                <i class="fas fa-play-circle"></i>
+                <span>العب الآن!</span>
+            </button>
+        </form>
+
+        <div class="action-grid">
+            <a href="/friends" class="action-card friends">
+                <i class="fas fa-users"></i>
+                <span>الأصدقاء</span>
+            </a>
+            <a href="/leaderboard" class="action-card leaderboard">
+                <i class="fas fa-trophy"></i>
+                <span>الأوائل</span>
+            </a>
+            <a href="/inbox" class="action-card inbox">
+                <i class="fas fa-envelope"></i>
+                <span>الرسائل</span>
+                <span id="unreadMessagesBadge" style="background: #ff4757; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; {% if unread_messages_count == 0 %}display:none;{% endif %}">
+                    {{ unread_messages_count }}
+                </span>
+            </a>
+            <a href="/settings" class="action-card settings">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </a>
+        </div>
+
+        {% if user.username == 'gatapro901' %}
+        <a href="/admin_panel" class="admin-link">
+            <i class="fas fa-shield-alt"></i> لوحة الإدارة
+        </a>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='presence.js') }}"></script>
+    <script>
+        const socket = window.familyPresenceSocket || io();
+        const bellBtn = document.getElementById('bellBtn');
+        const notifDropdown = document.getElementById('notifDropdown');
+        const mainBadge = document.getElementById('mainBadge');
+        const msgBadge = document.getElementById('unreadMessagesBadge');
+        const currentUserId = {{ user.id|tojson }};
+        const csrfToken = {{ csrf_token()|tojson }};
+
+        socket.on('receive_invite', function(data) {
+            updateMainBadge(1);
+            addLiveNotification('invite', data.sender_name, data.lobby_id);
+            playNotifSound();
+        });
+
+        socket.on('receive_message', function(data) {
+            if (msgBadge && Number(data.sender_id) !== Number(currentUserId)) {
+                msgBadge.style.display = 'inline-block';
+                let count = parseInt(msgBadge.innerText || 0);
+                msgBadge.innerText = count + 1;
+                playNotifSound();
+            }
+        });
+
+        socket.on('friend_request', function(data) {
+            updateMainBadge(1);
+            addLiveNotification('friend', data.from_username, data.request_id);
+            playNotifSound();
+        });
+        socket.on('friend_accepted', function(data) {
+            updateMainBadge(1);
+            addLiveNotification('accepted', data.username, null);
+            playNotifSound();
+        });
+
+        function addLiveNotification(type, name, id) {
+            const body = document.getElementById('dynamic-invites');
+            const emptyHint = document.getElementById('emptyHint');
+            if (!body) return;
+            if (emptyHint) emptyHint.remove();
+
+            const item = document.createElement('div');
+            item.className = `notif-item ${type === 'invite' ? 'invite' : ''}`;
+            const text = document.createElement('p');
+            const icon = document.createElement('i');
+            icon.className = type === 'invite' ? 'fas fa-gamepad' : (type === 'accepted' ? 'fas fa-user-check' : 'fas fa-user-plus');
+            icon.style.color = type === 'invite' ? '#55efc4' : (type === 'accepted' ? '#55efc4' : '#a29bfe');
+            const sender = document.createElement('b');
+            sender.textContent = String(name || '');
+            text.append(icon, document.createTextNode(' '), sender,
+                document.createTextNode(type === 'invite' ? ' يدعوك للعب' : (type === 'accepted' ? ' وافق على طلب صداقتك' : ' يريد إضافتك كصديق')));
+
+            const actions = document.createElement('div');
+            actions.className = 'notif-actions';
+            if (type === 'invite' || type === 'friend') {
+                const acceptForm = document.createElement('form');
+                acceptForm.method = 'POST';
+                acceptForm.action = type === 'invite' ? `/join_lobby/${encodeURIComponent(id)}` : `/accept_friend/${encodeURIComponent(id)}`;
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = 'csrf_token';
+                csrf.value = csrfToken;
+                const accept = document.createElement('button');
+                accept.type = 'submit';
+                accept.className = 'btn-accept';
+                accept.textContent = type === 'invite' ? 'انضمام' : 'قبول';
+                acceptForm.append(csrf, accept);
+                actions.appendChild(acceptForm);
+            }
+            if (type === 'invite') {
+                const dismiss = document.createElement('button');
+                dismiss.className = 'btn-reject';
+                dismiss.textContent = 'تجاهل';
+                dismiss.addEventListener('click', () => removeNotif(dismiss));
+                actions.appendChild(dismiss);
+            } else if (type === 'friend') {
+                const rejectForm = document.createElement('form');
+                rejectForm.method = 'POST';
+                rejectForm.action = `/reject_friend/${encodeURIComponent(id)}`;
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = 'csrf_token';
+                csrf.value = csrfToken;
+                const reject = document.createElement('button');
+                reject.type = 'submit';
+                reject.className = 'btn-reject';
+                reject.textContent = 'رفض';
+                rejectForm.append(csrf, reject);
+                actions.appendChild(rejectForm);
+            }
+            item.append(text, actions);
+            body.prepend(item);
+        }
+
+        function updateMainBadge(val) {
+            if (!mainBadge) return;
+            mainBadge.style.display = 'block';
+            let count = parseInt(mainBadge.innerText || 0);
+            mainBadge.innerText = count + val;
+        }
+
+        function playNotifSound() {
+            try {
+                const sound = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3');
+                sound.play().catch(() => {});
+            } catch(e) {}
+        }
+
+        function removeNotif(btn) {
+            btn.parentElement.parentElement.remove();
+            if (!mainBadge) return;
+            let count = parseInt(mainBadge.innerText || 0);
+            if (count > 1) mainBadge.innerText = count - 1;
+            else mainBadge.style.display = 'none';
+        }
+
+        // فتح وإغلاق قائمة التنبيهات
+        bellBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!notifDropdown.contains(e.target) && e.target !== bellBtn) {
+                notifDropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
