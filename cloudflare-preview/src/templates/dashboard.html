@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FamilyGame | لوحة التحكم</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+<main class="auth-shell"><section class="auth-card">
+<span class="auth-eyebrow">تم تسجيل الدخول بنجاح</span>
+<h2>أهلاً {{ user.username }}</h2>
+<p class="auth-subtitle">حسابك متصل بقاعدة بيانات FamilyGame على Cloudflare D1.</p>
+<p>النقاط: {{ user.points }} · المستوى: {{ user.level }}</p>
+<form action="{{ url_for('logout') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="auth-submit" type="submit">تسجيل الخروج</button>
+</form>
+</section></main></body></html>
