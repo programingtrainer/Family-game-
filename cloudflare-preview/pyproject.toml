@@ -5,6 +5,7 @@ description = "Cloudflare Python Workers compatibility preview for FamilyGame"
 requires-python = ">=3.13"
 dependencies = [
     "flask>=3.1.2",
+    "flask-login>=0.6.3",
 ]
 
 [dependency-groups]
