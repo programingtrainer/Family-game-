@@ -3,6 +3,7 @@ import json
 import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
+from types import SimpleNamespace
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
@@ -234,7 +235,7 @@ def render_auth(template, error=None, status=200):
 @app.get("/")
 def home():
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard"))
+        return render_template("welcome.html", returning_user=current_user)
     return render_template("welcome.html")
 
 
@@ -315,10 +316,57 @@ def login():
     return redirect(url_for("dashboard"))
 
 
+@app.context_processor
+def inject_unread_message_count():
+    if not current_user.is_authenticated:
+        return {"unread_messages_count": 0}
+    row = _store().first(
+        "SELECT COUNT(*) AS total FROM message WHERE receiver_id = ? AND is_read = 0",
+        current_user.id,
+    )
+    return {"unread_messages_count": int(row.get("total", 0)) if row else 0}
+
+
 @app.get("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", user=current_user)
+    db = _store()
+    pending_rows = db.all(
+        """SELECT f.id, u.username
+           FROM friend AS f
+           JOIN user AS u ON u.id = f.user_id
+           WHERE f.friend_id = ? AND f.status = 'pending'
+           ORDER BY f.id DESC""",
+        current_user.id,
+    )
+    pending_requests = [
+        SimpleNamespace(id=int(row["id"]), username=str(row["username"]))
+        for row in pending_rows
+    ]
+    notification_rows = db.all(
+        """SELECT id, user_id, message, is_read
+           FROM notification
+           WHERE user_id = ? AND is_read = 0
+           ORDER BY id DESC""",
+        current_user.id,
+    )
+    notifications = [
+        SimpleNamespace(
+            id=int(row["id"]),
+            user_id=int(row["user_id"]),
+            message=str(row["message"]),
+            is_read=bool(row["is_read"]),
+        )
+        for row in notification_rows
+    ]
+    if notification_rows:
+        db.run("UPDATE notification SET is_read = 1 WHERE user_id = ? AND is_read = 0", current_user.id)
+    return render_template(
+        "dashboard.html",
+        user=current_user,
+        requests=pending_requests,
+        notifications=notifications,
+    )
 
 
 @app.post("/logout")
