@@ -1,5 +1,5 @@
 {
-  "name": "family-game-python-preview",
+  "name": "family-game",
   "main": "src/worker.py",
   "compatibility_date": "2026-12-02",
   "compatibility_flags": ["python_workers"],
