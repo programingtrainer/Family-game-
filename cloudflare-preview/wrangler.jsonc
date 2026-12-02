@@ -9,5 +9,14 @@
       "database_name": "family-game-db",
       "database_id": "c62a7741-6f12-42b4-832d-d60dc898fb91"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "family-game-preview-db",
+        "database_id": "ed0d3e0b-3b49-4743-b9f6-7e6e37730e88"
+      }
+    ]
+  }
 }
