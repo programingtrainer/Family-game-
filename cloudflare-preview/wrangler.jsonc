@@ -1,0 +1,13 @@
+{
+  "name": "family-game",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["python_workers"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "family-game-db",
+      "database_id": "c62a7741-6f12-42b4-832d-d60dc898fb91"
+    }
+  ]
+}
