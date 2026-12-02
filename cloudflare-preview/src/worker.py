@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
-from pyodide.ffi import run_sync
 from workers import wsgi
+
+from store import D1Store
 
 app = Flask(__name__)
 
@@ -18,28 +19,17 @@ def index():
 def health():
     try:
         env = request.environ["workers.env"]
-        result = run_sync(
-            env.DB.prepare("SELECT 1 AS ok").first()
-        )
-        schema = run_sync(
-            env.DB.prepare(
-                """
-                SELECT COUNT(*) AS total
-                FROM sqlite_master
-                WHERE type = 'table'
-                  AND name IN ('user', 'friend', 'notification', 'message')
-                """
-            ).first()
-        )
-        table_count = int(schema["total"]) if schema else 0
+        database_health = D1Store(env.DB).health()
+        ready = database_health["d1"] and database_health["schema_tables"] == 4
         return jsonify({
-            "status": "ok",
+            "status": "ok" if ready else "degraded",
             "runtime": "python-workers",
             "flask": True,
-            "d1": bool(result and result["ok"] == 1),
-            "d1_schema_ready": table_count == 4,
-            "schema_tables": table_count,
-        })
+            "d1": database_health["d1"],
+            "d1_schema_ready": database_health["schema_tables"] == 4,
+            "schema_tables": database_health["schema_tables"],
+            "repository_adapter": True,
+        }), 200 if ready else 503
     except Exception:
         app.logger.exception("Cloudflare preview health check failed")
         return jsonify({"status": "error", "d1": False}), 500
