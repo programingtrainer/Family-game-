@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
-<body>
+<body style="height: auto; min-height: 100vh; overflow-y: auto; align-items: flex-start; padding: 20px 0; box-sizing: border-box;">
     <div class="dashboard-container animate-in">
         <h2 class="logo"><i class="fas fa-user-cog"></i> الإعدادات</h2>
 
@@ -16,6 +16,28 @@
             <div style="margin: 15px auto; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border-radius: 50%; border: 3px solid #a29bfe;">
                 <i class="fas fa-user-circle" style="font-size: 4rem; color: #a29bfe;"></i>
             </div>
+
+            <section aria-labelledby="mediaTestTitle" style="margin: 20px 0; padding: 18px; border: 1px solid rgba(162,155,254,0.35); border-radius: 14px; text-align: center;">
+                <h3 id="mediaTestTitle" style="color: #a29bfe; margin-top: 0;">
+                    <i class="fas fa-camera"></i> اختبار الكاميرا والمايك
+                </h3>
+                <p style="color: rgba(255,255,255,0.75);">
+                    سيطلب المتصفح إذن الكاميرا والمايك بعد ضغطك على الزر. الصورة والصوت يظلان على جهازك ولا يتم تسجيلهما أو إرسالهما.
+                </p>
+                <video id="mediaPreview" autoplay muted playsinline hidden
+                       style="width: 100%; max-height: 260px; background: #111; border-radius: 10px;"></video>
+                <p id="mediaTestStatus" role="status" aria-live="polite" style="color: rgba(255,255,255,0.8);"></p>
+                <button id="startMediaTest" type="button" class="btn btn-secondary"
+                        style="width: 100%; padding: 12px; background: #6c5ce7; border: none; color: white; border-radius: 10px; cursor: pointer;">
+                    السماح بالكاميرا والمايك وبدء الاختبار
+                </button>
+                <button id="stopMediaTest" type="button" hidden
+                        style="width: 100%; margin-top: 8px; padding: 12px; background: #ff7675; border: none; color: white; border-radius: 10px; cursor: pointer;">
+                    إيقاف الكاميرا والمايك
+                </button>
+            </section>
+
+            <hr style="opacity: 0.1; margin: 25px 0;">
 
             <h4 style="color: #a29bfe; margin-bottom: 15px;"><i class="fas fa-key"></i> تحديث كلمة المرور</h4>
 
@@ -112,5 +134,6 @@
     </script>
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="{{ url_for('static', filename='presence.js') }}"></script>
+    <script src="{{ url_for('static', filename='media-test.js') }}" defer></script>
 </body>
 </html>
