@@ -3,11 +3,6 @@
   "main": "src/worker.py",
   "compatibility_date": "2026-12-02",
   "compatibility_flags": ["python_workers"],
-  "vars": {
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
-    "ADMIN_USERNAMES": "gatapro901"
-  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -16,6 +11,11 @@
     }
   ],
   "previews": {
+    "vars": {
+      "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+      "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+      "ADMIN_USERNAMES": "gatapro901"
+    },
     "d1_databases": [
       {
         "binding": "DB",
