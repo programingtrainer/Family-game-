@@ -204,10 +204,12 @@ def verify_turnstile(token, expected_action):
         if not response.ok:
             return False
         result = _plain(run_sync(response.json()))
+        action = result.get("action") if isinstance(result, dict) else None
+        is_cloudflare_test_key = secret == "1x0000000000000000000000000000000AA"
         return (
             isinstance(result, dict)
             and result.get("success") is True
-            and result.get("action") == expected_action
+            and (action == expected_action or (is_cloudflare_test_key and action is None))
         )
     except Exception:
         app.logger.exception("Turnstile verification failed")
